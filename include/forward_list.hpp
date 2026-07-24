@@ -649,7 +649,7 @@ public:
 
     template <typename Compare>
     void sort(Compare comp) {
-        _head._next = __sort_chain(_head._next, comp);
+        __sort_chain(_head._next, comp);
     }
 
     allocator_type get_allocator() const noexcept {
@@ -683,15 +683,19 @@ private:
     }
 
     template <typename Compare>
-    static base_node_t* __sort_chain(base_node_t* head, Compare comp) {
-        if (head == nullptr || head->_next == nullptr) return head;
+    static void __sort_chain(base_node_t*& head, Compare& comp) {
+        if (head == nullptr || head->_next == nullptr) return;
 
         base_node_t* second = __split_chain(head);
 
-        head = __sort_chain(head, comp);
-        second = __sort_chain(second, comp);
-
-        return __merge_chains(head, second, comp);
+        try {
+            __sort_chain(head, comp);
+            __sort_chain(second, comp);
+            __merge_chains(head, second, comp);
+        } catch (...) {
+            __append_chain(head, second);
+            throw;
+        }
     }
 
     static base_node_t* __split_chain(base_node_t* head) {
@@ -711,29 +715,51 @@ private:
     }
 
     template <typename Compare>
-    static base_node_t* __merge_chains(base_node_t* a, base_node_t* b, Compare comp) {
-        base_node_t head;
-        base_node_t* tail = &head;
+    static void __merge_chains(base_node_t*& a, base_node_t*& b, Compare& comp) {
+        base_node_t merged;
+        base_node_t* tail = &merged;
 
-        while (a != nullptr && b != nullptr) {
-            node_t* node_a = static_cast<node_t*>(a);
-            node_t* node_b = static_cast<node_t*>(b);
+        try {
+            while (a != nullptr && b != nullptr) {
+                node_t* node_a = static_cast<node_t*>(a);
+                node_t* node_b = static_cast<node_t*>(b);
 
-            if (comp(node_b->_value, node_a->_value)) {
-                base_node_t* next = b->_next;
-                tail->_next = b;
-                tail = b;
-                b = next;
-            } else {
-                base_node_t* next = a->_next;
-                tail->_next = a;
-                tail = a;
-                a = next;   
+                if (comp(node_b->_value, node_a->_value)) {
+                    base_node_t* next = b->_next;
+                    tail->_next = b;
+                    tail = b;
+                    b = next;
+                } else {
+                    base_node_t* next = a->_next;
+                    tail->_next = a;
+                    tail = a;
+                    a = next;
+                }
             }
+        } catch (...) {
+            tail->_next = a;
+            __append_chain(merged._next, b);
+            a = merged._next;
+            b = nullptr;
+            throw;
         }
 
         tail->_next = (a != nullptr ? a : b);
-        return head._next;
+        a = merged._next;
+        b = nullptr;
+    }
+
+    static void __append_chain(base_node_t*& first, base_node_t*& second) noexcept {
+        if (first == nullptr) {
+            first = second;
+            second = nullptr;
+            return;
+        }
+
+        base_node_t* tail = first;
+        while (tail->_next != nullptr) tail = tail->_next;
+        tail->_next = second;
+        second = nullptr;
     }
 };
 
