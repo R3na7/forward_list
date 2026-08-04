@@ -230,4 +230,4 @@ This repository is primarily educational, but bug reports, implementation sugges
 
 ## License
 
-No license file is currently included in the repository. Unless a license is added, the source remains under the default copyright rules and should not be assumed to be freely redistributable.
+This project is licensed under the MIT License. See [LICENSE](LICENSE).
