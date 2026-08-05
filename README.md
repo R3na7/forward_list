@@ -1,39 +1,83 @@
-[![Header-only](https://img.shields.io/badge/library-header--only-informational.svg)](#installation)
+# `cppdsa::forward_list`
 
-An educational, header-only C++17 implementation of `std::forward_list`.
+![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)
+![Header-only](https://img.shields.io/badge/library-header--only-informational.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-The project was created to explore the internal mechanics of a singly linked container: node ownership, allocator-aware memory management, forward iterators, exception handling, and list algorithms. Its public interface intentionally stays close to the standard library container while keeping the implementation readable enough to study.
+An educational, header-only C++17 implementation modeled after
+[`std::forward_list`](https://en.cppreference.com/w/cpp/container/forward_list).
+
+The project explores how a singly linked standard-library-style container is
+built: node ownership, sentinel nodes, forward iterators, allocator rebinding,
+exception safety, node transfer, and list-specific algorithms. The
+implementation is intentionally kept in one readable header and is accompanied
+by a GoogleTest suite and comparative Google Benchmark scenarios.
 
 > [!NOTE]
-> This is a learning project, not a drop-in replacement for the standard library. It has not been audited or tested to production-library standards.
+> This is a learning project, not a drop-in replacement for
+> `std::forward_list`. It aims for a familiar C++17 interface, but does not yet
+> satisfy every standard container requirement. See
+> [Known limitations](#known-limitations).
 
-## Features
+## Highlights
 
-* Header-only implementation
-* C++17-compatible API
-* Generic `cppdsa::forward_list<T, Allocator>` container
-* Mutable and constant forward iterators
-* Custom allocator support through `std::allocator_traits`
-* Copy and move construction/assignment
-* Range and initializer-list construction
-* Insertion, emplacement, and erasure after an iterator
-* List operations such as `merge`, `splice_after`, `remove`, `reverse`, `unique`, and `sort`
-* Relational operators and class template argument deduction
+- Header-only C++17 implementation
+- Generic `cppdsa::forward_list<T, Allocator>` container
+- Sentinel-head design with `before_begin()` support
+- Mutable and constant forward iterators
+- Copy, move, count, range, and initializer-list construction
+- Insertion, erasure, assignment, and resizing operations
+- `merge`, `splice_after`, `remove`, `remove_if`, `reverse`, `unique`, and
+  stable merge sort
+- Relational operators, non-member `swap`, and range deduction guide
+- Basic stateful-allocator propagation through `std::allocator_traits`
+- 36 GoogleTest cases and paired benchmarks against `std::forward_list`
 
-## Project structure
+## Project layout
 
 ```text
 forward_list/
-└── include/
-    └── forward_list.hpp
+├── include/
+│   └── cppdsa/
+│       └── forward_list.hpp
+├── tests/
+│   ├── CMakeLists.txt
+│   ├── construction_test.cpp
+│   ├── assignment_and_iterator_test.cpp
+│   ├── modifiers_test.cpp
+│   ├── operations_test.cpp
+│   ├── interface_test.cpp
+│   ├── safety_and_types_test.cpp
+│   └── test_helpers.hpp
+├── benchmarks/
+│   ├── CMakeLists.txt
+│   ├── forward_list_benchmark.cpp
+│   ├── modifiers_benchmark.cpp
+│   ├── operations_benchmark.cpp
+│   └── benchmark_helpers.hpp
+├── CMakeLists.txt
+├── LICENSE
+└── README.md
 ```
 
 ## Requirements
 
-* A C++17-compatible compiler, such as GCC, Clang, or MSVC
-* No third-party dependencies
+Using the container requires only:
 
-## Installation
+- A C++17-compatible compiler
+- The `include` directory on the compiler's include path
+
+The library itself has no third-party dependencies. Building the optional
+development targets additionally requires:
+
+- CMake 3.20 or newer
+- Git and network access during the first configuration, unless dependencies
+  are already cached
+
+CMake fetches GoogleTest 1.17.0 for the test target and Google Benchmark 1.9.5
+for the benchmark target.
+
+## Using the library
 
 Clone the repository:
 
@@ -42,20 +86,26 @@ git clone https://github.com/R3na7/forward_list.git
 cd forward_list
 ```
 
-The library is header-only, so no separate build or installation step is required. Add the `include` directory to your compiler's include path and include the header in your source file:
+Include the header:
 
 ```cpp
-#include "forward_list.hpp"
+#include <cppdsa/forward_list.hpp>
 ```
 
-## Quick start
+The library does not require a separate build or installation step. Compile
+your program with `include` on the include path:
 
-Create a file named `main.cpp`:
+```bash
+g++ -std=c++17 -Wall -Wextra -Wpedantic \
+    -Iinclude main.cpp -o forward_list_example
+```
+
+### Quick start
 
 ```cpp
-#include <iostream>
+#include <cppdsa/forward_list.hpp>
 
-#include "forward_list.hpp"
+#include <iostream>
 
 int main() {
     cppdsa::forward_list<int> values{4, 1, 3, 2, 2};
@@ -72,40 +122,17 @@ int main() {
 }
 ```
 
-Compile it with GCC or Clang:
-
-```bash
-g++ -std=c++17 -Wall -Wextra -Wpedantic \
-    -Iinclude main.cpp -o forward_list_example
-```
-
-Run the program:
-
-```bash
-./forward_list_example
-```
-
-Expected output:
+Output:
 
 ```text
 0 1 2 3 4
 ```
 
-## Usage examples
+### Inserting after a position
 
-### Insert elements after a position
-
-```cpp
-cppdsa::forward_list<int> values{1, 4};
-
-auto position = values.begin();
-values.insert_after(position, 2);
-values.emplace_after(++position, 3);
-```
-
-### Work with `before_begin()`
-
-A singly linked list cannot insert directly before an arbitrary element. Like `std::forward_list`, this implementation exposes a special iterator that refers to the position before the first element:
+A singly linked list cannot efficiently insert directly before an arbitrary
+element. Like `std::forward_list`, this implementation exposes a special
+iterator representing the position before the first element:
 
 ```cpp
 cppdsa::forward_list<int> values;
@@ -118,19 +145,10 @@ position = values.insert_after(position, 30);
 
 The resulting list contains `10, 20, 30`.
 
-### Remove matching elements
+### Transferring nodes
 
-```cpp
-cppdsa::forward_list<int> values{1, 2, 3, 4, 5, 6};
-
-values.remove_if([](int value) {
-    return value % 2 == 0;
-});
-```
-
-The resulting list contains `1, 3, 5`.
-
-### Merge sorted lists
+`merge` and `splice_after` relink existing nodes instead of copying their
+stored values:
 
 ```cpp
 cppdsa::forward_list<int> left{1, 3, 5};
@@ -139,94 +157,173 @@ cppdsa::forward_list<int> right{2, 4, 6};
 left.merge(right);
 ```
 
-After the operation, `left` contains `1, 2, 3, 4, 5, 6`, and `right` is empty.
-
-### Use a custom comparison function
-
-```cpp
-cppdsa::forward_list<int> values{2, 5, 1, 4, 3};
-
-values.sort([](int lhs, int rhs) {
-    return lhs > rhs;
-});
-```
+After the operation, `left` contains `1, 2, 3, 4, 5, 6`, while `right` is
+empty. Both inputs must be sorted with the same ordering before `merge`.
 
 ## Implemented interface
 
-### Construction and assignment
+| Area | Operations |
+| --- | --- |
+| Construction | Default, allocator, count, value, range, copy, move, and initializer-list constructors |
+| Assignment | Copy, move, initializer-list assignment, and `assign` |
+| Iterators | `before_begin`, `cbefore_begin`, `begin`, `cbegin`, `end`, `cend` |
+| Element access | `front` |
+| Capacity | `empty`, `max_size` |
+| Modifiers | `clear`, `insert_after`, `emplace_after`, `erase_after`, `push_front`, `emplace_front`, `pop_front`, `resize`, `swap` |
+| List operations | `merge`, `splice_after`, `remove`, `remove_if`, `reverse`, `unique`, `sort` |
+| Non-member operations | Relational operators and `swap` |
+| Other | `get_allocator` and range-constructor class template argument deduction |
 
-* Default, allocator, count, value, range, copy, move, and initializer-list constructors
-* Copy and move assignment
-* Initializer-list assignment
-* `assign`
-* `get_allocator`
+As with `std::forward_list`, there is no `size()` member. The container does
+not store an element count, so determining the size requires a linear traversal.
 
-### Element access and iterators
+## Testing
 
-* `front`
-* `before_begin`, `cbefore_begin`
-* `begin`, `cbegin`
-* `end`, `cend`
+The GoogleTest suite currently contains 36 tests covering:
 
-### Capacity
+- Construction, assignment, iterator conversion, and element access
+- Modifier overloads, empty ranges, resizing, and swapping
+- Node transfer through `merge` and all `splice_after` forms
+- Removal, reversal, uniqueness, custom predicates, and comparisons
+- Default and custom sorting, sort stability, and throwing comparators
+- Exception safety for range insertion
+- Move-only value types and object lifetime
+- Regression coverage for a value passed to `remove` that aliases an element
+  of the same list
 
-* `empty`
-* `max_size`
+Build and run the test executable:
 
-As with `std::forward_list`, there is no constant-time `size()` member because the container does not store an element count.
+```bash
+cmake -S . -B build-tests \
+    -DCMAKE_BUILD_TYPE=Debug \
+    -DFORWARD_LIST_BUILD_TESTS=ON \
+    -DFORWARD_LIST_BUILD_BENCHMARKS=OFF
 
-### Modifiers
+cmake --build build-tests --target forward_list_test -j
+./build-tests/tests/forward_list_test
+```
 
-* `clear`
-* `insert_after`
-* `emplace_after`
-* `erase_after`
-* `push_front`
-* `emplace_front`
-* `pop_front`
-* `resize`
-* `swap`
+Run a subset with a GoogleTest filter:
 
-### List operations
+```bash
+./build-tests/tests/forward_list_test \
+    --gtest_filter='ForwardListOperations.*'
+```
 
-* `merge`
-* `splice_after`
-* `remove`
-* `remove_if`
-* `reverse`
-* `unique`
-* `sort`
+## Benchmarks
 
-### Non-member operations
+The Google Benchmark suite runs identical templated workloads for
+`cppdsa::forward_list<int>` and `std::forward_list<int>`. It covers:
 
-* `==`, `!=`
-* `<`, `<=`, `>`, `>=`
-* `swap`
-* Range constructor deduction guide
+| Category | Scenarios |
+| --- | --- |
+| Construction and access | Range construction, same-size range assignment, traversal, finding the last element |
+| Modifiers | `push_front`, `pop_front`, range insertion, `clear`, growing and shrinking `resize` |
+| Removal and reordering | `remove_if` with 0%, 50%, and 100% removal, `unique`, `reverse` |
+| Algorithms | Sorting random and presorted data, merging interleaved sorted lists |
+| Node transfer | Whole-list, range, and single-element `splice_after` |
+
+Most scenarios run with `64`, `512`, `4096`, and `32768` elements. Input
+generation and state restoration are excluded from timed regions where
+appropriate. Linear operations report an `O(N)` fit, while sorting reports an
+`O(N log N)` fit.
+
+Build benchmarks in Release mode:
+
+```bash
+cmake -S . -B build-bench \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DFORWARD_LIST_BUILD_TESTS=OFF \
+    -DFORWARD_LIST_BUILD_BENCHMARKS=ON
+
+cmake --build build-bench --target forward_list_benchmarks -j
+./build-bench/benchmarks/forward_list_benchmarks
+```
+
+List the registered cases or validate them with a short dry run:
+
+```bash
+./build-bench/benchmarks/forward_list_benchmarks --benchmark_list_tests
+./build-bench/benchmarks/forward_list_benchmarks --benchmark_dry_run
+```
+
+Run selected scenarios:
+
+```bash
+./build-bench/benchmarks/forward_list_benchmarks \
+    --benchmark_filter='BM_SortRandom|BM_MergeInterleaved'
+```
+
+Save repeated measurements as JSON:
+
+```bash
+./build-bench/benchmarks/forward_list_benchmarks \
+    --benchmark_repetitions=5 \
+    --benchmark_report_aggregates_only=true \
+    --benchmark_out=benchmark-results.json \
+    --benchmark_out_format=json
+```
+
+Compare matching `CppdsaIntList` and `StdIntList` rows at the same `N`.
+Performance results depend on the compiler, optimization settings, allocator,
+CPU state, and background load; they are not a claim that either implementation
+is universally faster.
 
 ## Complexity overview
 
-| Operation                                                              |                             Complexity |
-| ---------------------------------------------------------------------- | -------------------------------------: |
-| `front`, `empty`                                                       |                                 `O(1)` |
-| `push_front`, `pop_front`, single-element `insert_after`/`erase_after` |                                 `O(1)` |
-| Traversal, `remove`, `remove_if`, `reverse`, `unique`                  |                                 `O(n)` |
-| `sort`                                                                 |                           `O(n log n)` |
-| `merge`                                                                | Linear in the total number of elements |
-
-Some overloads that need to locate the end of a transferred range may require linear traversal.
+| Operation | Complexity |
+| --- | ---: |
+| `front`, `empty` | `O(1)` |
+| `push_front`, `pop_front` | `O(1)` |
+| Single-element `insert_after`, `erase_after`, `splice_after` | `O(1)` |
+| Range construction, assignment, traversal, and `clear` | `O(n)` |
+| `remove`, `remove_if`, `reverse`, `unique` | `O(n)` |
+| Whole-list and range `splice_after` | Linear in the transferred range when its end must be located |
+| `merge` | `O(n + m)` |
+| `sort` | `O(n log n)` |
 
 ## Implementation notes
 
-The container uses a sentinel head node. `before_begin()` refers to this sentinel, which makes insertion and erasure at the front consistent with other `*_after` operations.
+The list stores a sentinel head node. `before_begin()` refers to this sentinel,
+which makes insertion and erasure at the front use the same link manipulation
+as operations in the middle of the list.
 
-Each value is stored in a separately allocated node. Node allocation, construction, destruction, and deallocation are performed through a rebound allocator and `std::allocator_traits`.
+Each value lives in a separately allocated node. Storage is obtained through
+an allocator rebound to the node type, and node lifetime is managed through
+`std::allocator_traits`.
 
-Sorting is implemented as merge sort over linked nodes, allowing the list to be reordered without random-access iterators.
+Range-based insertion and assignment build temporary lists before changing the
+destination, which prevents partially inserted ranges when element construction
+throws.
+
+`remove_if` first transfers matching nodes into a temporary list and destroys
+them after traversal. This keeps an aliased value passed to `remove` alive until
+it is no longer inspected.
+
+Sorting is implemented as stable merge sort over links. Nodes are rearranged
+without copying their stored values, and recovery logic reconnects remaining
+chains when the comparison function throws.
+
+## Known limitations
+
+- The implementation is not a complete standard-conformance suite or a
+  production replacement for `std::forward_list`.
+- `emplace_front` and `emplace_after` do not yet support constructing `T` from
+  multiple independent arguments.
+- Fancy-pointer allocators and allocator-aware construction of stored values
+  are not fully supported; internal links currently use raw pointers.
+- Some range-overload constraints do not yet match the standard container
+  requirements exactly.
+- `merge` is functionally covered by tests, but some inputs cause more
+  comparisons than the standard comparison bound permits.
+- The tests cover the main behavior and several safety regressions, but they are
+  not an exhaustive standard-library conformance test suite.
 
 ## Contributing
 
-This repository is primarily educational, but bug reports, implementation suggestions, tests, and documentation improvements are welcome. Open an issue or submit a pull request with a focused description of the proposed change.
+This repository is primarily educational, but focused bug reports,
+implementation suggestions, tests, benchmarks, and documentation improvements
+are welcome.
 
 ## License
 

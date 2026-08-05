@@ -20,8 +20,14 @@ target_compile_features(
     cxx_std_17
 )
 
-include(CTest)
+option(FORWARD_LIST_BUILD_TESTS "Build forward_list tests" OFF)
 
-if(BUILD_TESTING)
+if(FORWARD_LIST_BUILD_TESTS)
     add_subdirectory(tests)
+endif()
+
+option(FORWARD_LIST_BUILD_BENCHMARKS "Build forward_list benchmarks" OFF)
+
+if (FORWARD_LIST_BUILD_BENCHMARKS)
+    add_subdirectory(benchmarks)
 endif()
