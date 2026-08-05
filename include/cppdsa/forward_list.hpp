@@ -1,3 +1,5 @@
+#pragma once
+
 #include <memory> 
 #include <initializer_list> 
 #include <type_traits> 
@@ -10,7 +12,7 @@
 
 namespace cppdsa {
 
-    namespace __fl_detail {
+    namespace fl_detail {
 
     struct base_node {
         mutable base_node* _next = nullptr;
@@ -24,15 +26,15 @@ namespace cppdsa {
         explicit node(T&& v) : _value(std::move(v)) {}
     };
 
-    } // namespace cppdsa::__fl_detail
+    } // namespace cppdsa::fl_detail
 
 template <typename T, typename Allocator = std::allocator<T>>
-class forward_list: private std::allocator_traits<Allocator>::template rebind_alloc<__fl_detail::node<T>> {
+class forward_list: private std::allocator_traits<Allocator>::template rebind_alloc<fl_detail::node<T>> {
    
     template <bool isConst> 
     class base_iterator {
-        using base_node_t = std::conditional_t<isConst, const __fl_detail::base_node, __fl_detail::base_node>;
-        using node_t = std::conditional_t<isConst, const __fl_detail::node<T>, __fl_detail::node<T>>;
+        using base_node_t = std::conditional_t<isConst, const fl_detail::base_node, fl_detail::base_node>;
+        using node_t = std::conditional_t<isConst, const fl_detail::node<T>, fl_detail::node<T>>;
 
         explicit base_iterator(base_node_t* ptr) noexcept : _ptr(ptr) {}
         base_node_t* _ptr = nullptr;
@@ -97,8 +99,8 @@ public:
     using const_iterator  = base_iterator<true>;
 private:
     using allocator_traits      = std::allocator_traits<allocator_type>;
-    using base_node_t           = __fl_detail::base_node;
-    using node_t                = __fl_detail::node<T>;
+    using base_node_t           = fl_detail::base_node;
+    using node_t                = fl_detail::node<T>;
     using node_allocator        = typename allocator_traits::template rebind_alloc<node_t>;
     using node_allocator_traits = std::allocator_traits<node_allocator>;
 
@@ -323,7 +325,7 @@ public:
         while (cur != nullptr) {
             base_node_t* next= cur->_next;
 
-            __destroy_node(static_cast<node_t*>(cur));
+            destroy_node(static_cast<node_t*>(cur));
 
             cur = next;
         }
@@ -381,7 +383,7 @@ public:
     iterator emplace_after(const_iterator pos, Args&&... args) {
         assert(pos._ptr != nullptr);
 
-        node_t* new_node = __emplace_node(std::forward<Args>(args)...);
+        node_t* new_node = emplace_node(std::forward<Args>(args)...);
 
         new_node->_next = pos._ptr->_next;
         pos._ptr->_next = new_node;
@@ -395,7 +397,7 @@ public:
 
         node_t* erase_node = static_cast<node_t*>(pos._ptr->_next);
         pos._ptr->_next = pos._ptr->_next->_next;
-        __destroy_node(erase_node);
+        destroy_node(erase_node);
         return iterator(pos._ptr->_next);
     }
 
@@ -407,7 +409,7 @@ public:
         base_node_t* cur = first._ptr->_next;
         while (cur != last._ptr) {
             base_node_t* next = cur->_next;
-            __destroy_node(static_cast<node_t*>(cur));
+            destroy_node(static_cast<node_t*>(cur));
             cur = next;
         }
 
@@ -433,7 +435,7 @@ public:
 
         base_node_t* front_node = _head._next;
         _head._next = front_node->_next;
-        __destroy_node(static_cast<node_t*>(front_node));
+        destroy_node(static_cast<node_t*>(front_node));
     }
 
     void resize(size_type count) {
@@ -649,7 +651,7 @@ public:
 
     template <typename Compare>
     void sort(Compare comp) {
-        __sort_chain(_head._next, comp);
+        sort_chain(_head._next, comp);
     }
 
     allocator_type get_allocator() const noexcept {
@@ -664,7 +666,7 @@ private:
     base_node_t _head;
 
     template <typename... Args>
-    node_t* __emplace_node(Args&&... args) {
+    node_t* emplace_node(Args&&... args) {
         node_t* new_node = node_allocator_traits::allocate(get_node_alloc(), 1);
 
         try {
@@ -677,28 +679,28 @@ private:
         return new_node;
     }
 
-    void __destroy_node(node_t* node) noexcept {
+    void destroy_node(node_t* node) noexcept {
         node_allocator_traits::destroy(get_node_alloc(), node);
         node_allocator_traits::deallocate(get_node_alloc(), node, 1);
     }
 
     template <typename Compare>
-    static void __sort_chain(base_node_t*& head, Compare& comp) {
+    static void sort_chain(base_node_t*& head, Compare& comp) {
         if (head == nullptr || head->_next == nullptr) return;
 
-        base_node_t* second = __split_chain(head);
+        base_node_t* second = split_chain(head);
 
         try {
-            __sort_chain(head, comp);
-            __sort_chain(second, comp);
-            __merge_chains(head, second, comp);
+            sort_chain(head, comp);
+            sort_chain(second, comp);
+            merge_chains(head, second, comp);
         } catch (...) {
-            __append_chain(head, second);
+            append_chain(head, second);
             throw;
         }
     }
 
-    static base_node_t* __split_chain(base_node_t* head) {
+    static base_node_t* split_chain(base_node_t* head) {
         if (head == nullptr || head->_next == nullptr) return nullptr;
 
         base_node_t* slow = head;
@@ -715,7 +717,7 @@ private:
     }
 
     template <typename Compare>
-    static void __merge_chains(base_node_t*& a, base_node_t*& b, Compare& comp) {
+    static void merge_chains(base_node_t*& a, base_node_t*& b, Compare& comp) {
         base_node_t merged;
         base_node_t* tail = &merged;
 
@@ -738,7 +740,7 @@ private:
             }
         } catch (...) {
             tail->_next = a;
-            __append_chain(merged._next, b);
+            append_chain(merged._next, b);
             a = merged._next;
             b = nullptr;
             throw;
@@ -749,7 +751,7 @@ private:
         b = nullptr;
     }
 
-    static void __append_chain(base_node_t*& first, base_node_t*& second) noexcept {
+    static void append_chain(base_node_t*& first, base_node_t*& second) noexcept {
         if (first == nullptr) {
             first = second;
             second = nullptr;
