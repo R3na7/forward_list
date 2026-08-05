@@ -512,7 +512,7 @@ public:
         splice_after(it, std::move(other));
     }
 
-    void splice_after(const_iterator pos, forward_list& other) {
+    void splice_after(const_iterator pos, forward_list& other) noexcept {
         assert(this->get_node_alloc() == other.get_node_alloc());
         assert(pos._ptr != nullptr);
         splice_after(pos, std::move(other));
@@ -587,15 +587,23 @@ public:
 
     template <typename UnaryPred>
     void remove_if(UnaryPred p) {
-        base_node_t* cur = &_head;
-        while (cur->_next != nullptr) {
-            if (p(static_cast<node_t*>(cur->_next)->_value)) {
-                erase_after(iterator(cur));
+        forward_list to_destroy(get_allocator());
+        auto previous = cbefore_begin();
+
+        while (previous._ptr->_next != nullptr) {
+            auto* current = static_cast<node_t*>(previous._ptr->_next);
+
+            if (p(current->_value)) {
+                to_destroy.splice_after(
+                    to_destroy.cbefore_begin(),
+                    *this,
+                    previous
+                );
             } else {
-                cur = cur->_next;
+                ++previous;
             }
-             
         }
+
     }
 
     void reverse() noexcept {
