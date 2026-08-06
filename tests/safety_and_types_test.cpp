@@ -13,13 +13,11 @@ using test_support::ThrowOnCopy;
 TEST(ForwardListExceptionSafety, FailedRangeInsertLeavesDestinationUnchanged) {
     cppdsa::forward_list<ThrowOnCopy> list;
     list.push_front(ThrowOnCopy{9});
-    const std::vector<ThrowOnCopy> source{
-        ThrowOnCopy{1}, ThrowOnCopy{2}, ThrowOnCopy{3}};
+    const std::vector<ThrowOnCopy> source{ThrowOnCopy{1}, ThrowOnCopy{2}, ThrowOnCopy{3}};
 
     ThrowOnCopy::copies_before_throw = 1;
-    EXPECT_THROW(
-        list.insert_after(list.before_begin(), source.begin(), source.end()),
-        std::runtime_error);
+    EXPECT_THROW(list.insert_after(list.before_begin(), source.begin(), source.end()),
+                 std::runtime_error);
     ThrowOnCopy::copies_before_throw = -1;
 
     ASSERT_FALSE(list.empty());
@@ -44,4 +42,4 @@ TEST(ForwardListValueTypes, SupportsMoveOnlyValues) {
     EXPECT_EQ(**moved.begin(), 1);
 }
 
-}  // namespace
+} // namespace

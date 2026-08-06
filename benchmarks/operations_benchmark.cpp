@@ -13,14 +13,9 @@ namespace {
 using CppdsaIntList = cppdsa::forward_list<int>;
 using StdIntList = std::forward_list<int>;
 
-enum class RemovePattern {
-    none,
-    half,
-    all
-};
+enum class RemovePattern { none, half, all };
 
-template <RemovePattern Pattern>
-bool should_remove(int value) {
+template <RemovePattern Pattern> bool should_remove(int value) {
     if constexpr (Pattern == RemovePattern::none) {
         return value < 0;
     } else if constexpr (Pattern == RemovePattern::half) {
@@ -30,8 +25,7 @@ bool should_remove(int value) {
     }
 }
 
-template <typename List, RemovePattern Pattern>
-void run_remove_if(benchmark::State& state) {
+template <typename List, RemovePattern Pattern> void run_remove_if(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     List list;
@@ -49,23 +43,19 @@ void run_remove_if(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_RemoveIfNone(benchmark::State& state) {
+template <typename List> void BM_RemoveIfNone(benchmark::State& state) {
     run_remove_if<List, RemovePattern::none>(state);
 }
 
-template <typename List>
-void BM_RemoveIfHalf(benchmark::State& state) {
+template <typename List> void BM_RemoveIfHalf(benchmark::State& state) {
     run_remove_if<List, RemovePattern::half>(state);
 }
 
-template <typename List>
-void BM_RemoveIfAll(benchmark::State& state) {
+template <typename List> void BM_RemoveIfAll(benchmark::State& state) {
     run_remove_if<List, RemovePattern::all>(state);
 }
 
-template <typename List>
-void BM_UniquePairs(benchmark::State& state) {
+template <typename List> void BM_UniquePairs(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_adjacent_pairs(count);
     List list;
@@ -83,8 +73,7 @@ void BM_UniquePairs(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_Reverse(benchmark::State& state) {
+template <typename List> void BM_Reverse(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     List list(values.begin(), values.end());
@@ -98,12 +87,10 @@ void BM_Reverse(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List, bool Shuffled>
-void run_sort(benchmark::State& state) {
+template <typename List, bool Shuffled> void run_sort(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
-    const std::vector<int> values = Shuffled
-        ? forward_list_bench::make_shuffled_sequence(count)
-        : forward_list_bench::make_sequence(count);
+    const std::vector<int> values = Shuffled ? forward_list_bench::make_shuffled_sequence(count)
+                                             : forward_list_bench::make_sequence(count);
     List list;
 
     for (auto _ : state) {
@@ -119,18 +106,15 @@ void run_sort(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_SortRandom(benchmark::State& state) {
+template <typename List> void BM_SortRandom(benchmark::State& state) {
     run_sort<List, true>(state);
 }
 
-template <typename List>
-void BM_SortSorted(benchmark::State& state) {
+template <typename List> void BM_SortSorted(benchmark::State& state) {
     run_sort<List, false>(state);
 }
 
-template <typename List>
-void BM_MergeInterleaved(benchmark::State& state) {
+template <typename List> void BM_MergeInterleaved(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     std::vector<int> even_values;
     std::vector<int> odd_values;
@@ -162,8 +146,7 @@ void BM_MergeInterleaved(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_SpliceWholeIntoNonEmpty(benchmark::State& state) {
+template <typename List> void BM_SpliceWholeIntoNonEmpty(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     List source;
@@ -183,8 +166,7 @@ void BM_SpliceWholeIntoNonEmpty(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_SpliceRangeIntoNonEmpty(benchmark::State& state) {
+template <typename List> void BM_SpliceRangeIntoNonEmpty(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     List source;
@@ -196,12 +178,8 @@ void BM_SpliceRangeIntoNonEmpty(benchmark::State& state) {
         destination.assign(1, -1);
         state.ResumeTiming();
 
-        destination.splice_after(
-            destination.before_begin(),
-            source,
-            source.before_begin(),
-            source.end()
-        );
+        destination.splice_after(destination.before_begin(), source, source.before_begin(),
+                                 source.end());
         benchmark::DoNotOptimize(destination.begin());
         benchmark::ClobberMemory();
     }
@@ -209,27 +187,18 @@ void BM_SpliceRangeIntoNonEmpty(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_SpliceOneRoundTrip(benchmark::State& state) {
+template <typename List> void BM_SpliceOneRoundTrip(benchmark::State& state) {
     constexpr std::int64_t batch_size = 512;
     List left(1, 42);
     List right;
 
     for (auto _ : state) {
         for (std::int64_t i = 0; i < batch_size; ++i) {
-            right.splice_after(
-                right.before_begin(),
-                left,
-                left.before_begin()
-            );
+            right.splice_after(right.before_begin(), left, left.before_begin());
             benchmark::DoNotOptimize(right.begin());
             benchmark::ClobberMemory();
 
-            left.splice_after(
-                left.before_begin(),
-                right,
-                right.before_begin()
-            );
+            left.splice_after(left.before_begin(), right, right.before_begin());
         }
         benchmark::DoNotOptimize(left.begin());
         benchmark::ClobberMemory();
@@ -239,11 +208,11 @@ void BM_SpliceOneRoundTrip(benchmark::State& state) {
     state.SetItemsProcessed(iterations * batch_size * 2);
 }
 
-#define REGISTER_LINEAR_BENCHMARK(function_name, list_type)                  \
-    BENCHMARK_TEMPLATE(function_name, list_type)                            \
-        ->RangeMultiplier(forward_list_bench::range_multiplier)             \
-        ->Range(forward_list_bench::min_size, forward_list_bench::max_size) \
-        ->ArgName("N")                                                      \
+#define REGISTER_LINEAR_BENCHMARK(function_name, list_type)                                        \
+    BENCHMARK_TEMPLATE(function_name, list_type)                                                   \
+        ->RangeMultiplier(forward_list_bench::range_multiplier)                                    \
+        ->Range(forward_list_bench::min_size, forward_list_bench::max_size)                        \
+        ->ArgName("N")                                                                             \
         ->Complexity(benchmark::oN)
 
 REGISTER_LINEAR_BENCHMARK(BM_RemoveIfNone, CppdsaIntList);

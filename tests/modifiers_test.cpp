@@ -20,8 +20,7 @@ TEST(ForwardListModifiers, PushEmplaceAndPopFrontWork) {
     auto& inserted = list.emplace_front(std::string{"zero"});
 
     EXPECT_EQ(std::addressof(inserted), std::addressof(list.front()));
-    EXPECT_EQ(ToVector(list),
-              (std::vector<std::string>{"zero", "first", "second"}));
+    EXPECT_EQ(ToVector(list), (std::vector<std::string>{"zero", "first", "second"}));
 
     list.pop_front();
     EXPECT_EQ(ToVector(list), (std::vector<std::string>{"first", "second"}));
@@ -43,8 +42,7 @@ TEST(ForwardListModifiers, InsertAfterOverloadsPreserveOrderAndReturnLastInserte
 
     auto ten = list.insert_after(eight, {9, 10});
     EXPECT_EQ(*ten, 10);
-    EXPECT_EQ(ToVector(list),
-              (std::vector<int>{1, 2, 4, 4, 7, 8, 9, 10, 6}));
+    EXPECT_EQ(ToVector(list), (std::vector<int>{1, 2, 4, 4, 7, 8, 9, 10, 6}));
 }
 
 TEST(ForwardListModifiers, EmptyInsertReturnsPositionAndDoesNotChangeList) {
@@ -120,4 +118,4 @@ TEST(ForwardListModifiers, MemberAndNonMemberSwapExchangeContents) {
     EXPECT_EQ(ToVector(right), (std::vector<int>{3, 4, 5}));
 }
 
-}  // namespace
+} // namespace

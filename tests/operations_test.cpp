@@ -131,33 +131,28 @@ TEST(ForwardListOperations, SortUsesDefaultAndCustomComparators) {
 }
 
 TEST(ForwardListOperations, SortIsStable) {
-    cppdsa::forward_list<StableValue> list{
-        {2, 0}, {1, 0}, {2, 1}, {1, 1}, {2, 2}};
+    cppdsa::forward_list<StableValue> list{{2, 0}, {1, 0}, {2, 1}, {1, 1}, {2, 2}};
 
-    list.sort([](const StableValue& lhs, const StableValue& rhs) {
-        return lhs.key < rhs.key;
-    });
+    list.sort([](const StableValue& lhs, const StableValue& rhs) { return lhs.key < rhs.key; });
 
-    EXPECT_EQ(ToVector(list),
-              (std::vector<StableValue>{{1, 0}, {1, 1}, {2, 0}, {2, 1}, {2, 2}}));
+    EXPECT_EQ(ToVector(list), (std::vector<StableValue>{{1, 0}, {1, 1}, {2, 0}, {2, 1}, {2, 2}}));
 }
 
 TEST(ForwardListOperations, ThrowingSortComparatorDoesNotLoseElements) {
     cppdsa::forward_list<int> list{5, 1, 4, 2, 3};
     int comparisons = 0;
 
-    EXPECT_THROW(
-        list.sort([&comparisons](int lhs, int rhs) {
-            if (++comparisons == 3) {
-                throw std::runtime_error("comparison failed");
-            }
-            return lhs < rhs;
-        }),
-        std::runtime_error);
+    EXPECT_THROW(list.sort([&comparisons](int lhs, int rhs) {
+        if (++comparisons == 3) {
+            throw std::runtime_error("comparison failed");
+        }
+        return lhs < rhs;
+    }),
+                 std::runtime_error);
 
     auto values = ToVector(list);
     std::sort(values.begin(), values.end());
     EXPECT_EQ(values, (std::vector<int>{1, 2, 3, 4, 5}));
 }
 
-}  // namespace
+} // namespace

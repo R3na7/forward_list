@@ -14,8 +14,7 @@ namespace {
 using CppdsaIntList = cppdsa::forward_list<int>;
 using StdIntList = std::forward_list<int>;
 
-template <typename List>
-void BM_RangeConstruct(benchmark::State& state) {
+template <typename List> void BM_RangeConstruct(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
 
@@ -32,8 +31,7 @@ void BM_RangeConstruct(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_AssignRangeSameSize(benchmark::State& state) {
+template <typename List> void BM_AssignRangeSameSize(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     const std::vector<int> initial_values(count, -1);
@@ -48,8 +46,7 @@ void BM_AssignRangeSameSize(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_Traverse(benchmark::State& state) {
+template <typename List> void BM_Traverse(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     const List list(values.begin(), values.end());
@@ -65,8 +62,7 @@ void BM_Traverse(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_FindLast(benchmark::State& state) {
+template <typename List> void BM_FindLast(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     const List list(values.begin(), values.end());
