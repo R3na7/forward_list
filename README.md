@@ -192,7 +192,7 @@ The GoogleTest suite currently contains 36 tests covering:
 - Regression coverage for a value passed to `remove` that aliases an element
   of the same list
 
-Build and run the test executable:
+Build and run the tests through CTest:
 
 ```bash
 cmake -S . -B build-tests \
@@ -201,7 +201,7 @@ cmake -S . -B build-tests \
     -DFORWARD_LIST_BUILD_BENCHMARKS=OFF
 
 cmake --build build-tests --target forward_list_test -j
-./build-tests/tests/forward_list_test
+ctest --test-dir build-tests -C Debug --output-on-failure --no-tests=error
 ```
 
 Run a subset with a GoogleTest filter:

@@ -23,6 +23,7 @@ target_compile_features(
 option(FORWARD_LIST_BUILD_TESTS "Build forward_list tests" OFF)
 
 if(FORWARD_LIST_BUILD_TESTS)
+    enable_testing()
     add_subdirectory(tests)
 endif()
 
