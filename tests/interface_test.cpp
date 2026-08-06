@@ -2,7 +2,6 @@
 
 #include <gtest/gtest.h>
 
-#include <forward_list>
 #include <memory>
 #include <utility>
 
@@ -15,16 +14,11 @@ TEST(ForwardListObservers, AllocatorAndMaxSizeAreAvailable) {
     EXPECT_GT(list.max_size(), 0U);
 }
 
-TEST(ForwardListInterface, LvalueSpliceAfterMatchesStandardNoexceptContract) {
-    using CustomList = cppdsa::forward_list<int>;
-    using StandardList = std::forward_list<int>;
+TEST(ForwardListInterface, LvalueSpliceAfterIsNoexcept) {
+    using List = cppdsa::forward_list<int>;
 
-    constexpr bool custom_is_noexcept = noexcept(std::declval<CustomList&>().splice_after(
-        std::declval<CustomList::const_iterator>(), std::declval<CustomList&>()));
-    constexpr bool standard_is_noexcept = noexcept(std::declval<StandardList&>().splice_after(
-        std::declval<StandardList::const_iterator>(), std::declval<StandardList&>()));
-
-    EXPECT_EQ(custom_is_noexcept, standard_is_noexcept);
+    EXPECT_TRUE(noexcept(std::declval<List&>().splice_after(std::declval<List::const_iterator>(),
+                                                            std::declval<List&>())));
 }
 
 TEST(ForwardListComparison, RelationalOperatorsUseLexicographicalOrdering) {
