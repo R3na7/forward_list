@@ -62,7 +62,7 @@ jobs:
         run: cmake --build build --config Release --parallel
 
       - name: Run tests
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=error
 
   sanitizers:
     name: ASan + UBSan
@@ -93,7 +93,7 @@ jobs:
         run: cmake --build build-sanitizers --parallel
 
       - name: Run tests with sanitizers
-        run: ctest --test-dir build-sanitizers --output-on-failure
+        run: ctest --test-dir build-sanitizers --output-on-failure --no-tests=error
 
   formatting:
     name: clang-format
