@@ -94,3 +94,32 @@ jobs:
 
       - name: Run tests with sanitizers
         run: ctest --test-dir build-sanitizers --output-on-failure
+
+  formatting:
+    name: clang-format
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Install clang-format
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang-format-18
+
+      - name: Check formatting
+        shell: bash
+        run: |
+          mapfile -d '' files < <(
+            git ls-files -z -- \
+              '*.h' '*.hh' '*.hpp' \
+              '*.c' '*.cc' '*.cpp' '*.cxx'
+          )
+
+          if (( ${#files[@]} == 0 )); then
+            echo "No C or C++ files found"
+            exit 0
+          fi
+
+          clang-format-18 --dry-run --Werror "${files[@]}"
