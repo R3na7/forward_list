@@ -2,6 +2,7 @@
 
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-blue.svg)
 ![Header-only](https://img.shields.io/badge/library-header--only-informational.svg)
+[![C++ CI](https://github.com/R3na7/forward_list/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/R3na7/forward_list/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 An educational, header-only C++17 implementation modeled after
