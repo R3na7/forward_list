@@ -12,8 +12,7 @@ namespace {
 using CppdsaIntList = cppdsa::forward_list<int>;
 using StdIntList = std::forward_list<int>;
 
-template <typename List>
-void BM_PushFront(benchmark::State& state) {
+template <typename List> void BM_PushFront(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     List list;
 
@@ -33,8 +32,7 @@ void BM_PushFront(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_PopFront(benchmark::State& state) {
+template <typename List> void BM_PopFront(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     List list(values.begin(), values.end());
@@ -53,18 +51,13 @@ void BM_PopFront(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_InsertAfterRange(benchmark::State& state) {
+template <typename List> void BM_InsertAfterRange(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     List list;
 
     for (auto _ : state) {
-        auto last = list.insert_after(
-            list.before_begin(),
-            values.begin(),
-            values.end()
-        );
+        auto last = list.insert_after(list.before_begin(), values.begin(), values.end());
         benchmark::DoNotOptimize(last);
         benchmark::ClobberMemory();
 
@@ -76,8 +69,7 @@ void BM_InsertAfterRange(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_Clear(benchmark::State& state) {
+template <typename List> void BM_Clear(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     const std::vector<int> values = forward_list_bench::make_sequence(count);
     List list(values.begin(), values.end());
@@ -94,8 +86,7 @@ void BM_Clear(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_ResizeGrow(benchmark::State& state) {
+template <typename List> void BM_ResizeGrow(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     List list(count, 1);
 
@@ -112,8 +103,7 @@ void BM_ResizeGrow(benchmark::State& state) {
     forward_list_bench::finish_linear_benchmark(state, count);
 }
 
-template <typename List>
-void BM_ResizeShrink(benchmark::State& state) {
+template <typename List> void BM_ResizeShrink(benchmark::State& state) {
     const std::size_t count = forward_list_bench::problem_size(state);
     List list(count * 2, 1);
 

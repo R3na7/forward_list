@@ -40,11 +40,8 @@ inline std::vector<int> make_adjacent_pairs(std::size_t count) {
     return values;
 }
 
-inline void finish_linear_benchmark(
-    benchmark::State& state,
-    std::size_t count,
-    std::int64_t passes = 1
-) {
+inline void finish_linear_benchmark(benchmark::State& state, std::size_t count,
+                                    std::int64_t passes = 1) {
     const auto iterations = static_cast<std::int64_t>(state.iterations());
     const auto items = static_cast<std::int64_t>(count);
     state.SetItemsProcessed(iterations * items * passes);

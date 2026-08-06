@@ -18,13 +18,23 @@ struct Tracked {
 
     int value = 0;
 
-    Tracked() { ++alive; }
-    explicit Tracked(int value) : value(value) { ++alive; }
-    Tracked(const Tracked& other) : value(other.value) { ++alive; }
-    Tracked(Tracked&& other) noexcept : value(other.value) { ++alive; }
+    Tracked() {
+        ++alive;
+    }
+    explicit Tracked(int value) : value(value) {
+        ++alive;
+    }
+    Tracked(const Tracked& other) : value(other.value) {
+        ++alive;
+    }
+    Tracked(Tracked&& other) noexcept : value(other.value) {
+        ++alive;
+    }
     Tracked& operator=(const Tracked&) = default;
     Tracked& operator=(Tracked&&) = default;
-    ~Tracked() { --alive; }
+    ~Tracked() {
+        --alive;
+    }
 
     friend bool operator==(const Tracked& lhs, const Tracked& rhs) {
         return lhs.value == rhs.value;
@@ -62,4 +72,4 @@ struct StableValue {
     }
 };
 
-}  // namespace test_support
+} // namespace test_support

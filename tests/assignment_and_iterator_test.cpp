@@ -47,9 +47,9 @@ TEST(ForwardListIterators, SupportConstConversionAndForwardTraversal) {
     cppdsa::forward_list<int>::iterator iterator = list.begin();
     cppdsa::forward_list<int>::const_iterator const_iterator = iterator;
 
-    static_assert(std::is_same_v<
-                  typename std::iterator_traits<decltype(iterator)>::iterator_category,
-                  std::forward_iterator_tag>);
+    static_assert(
+        std::is_same_v<typename std::iterator_traits<decltype(iterator)>::iterator_category,
+                       std::forward_iterator_tag>);
 
     EXPECT_EQ(*iterator, 1);
     EXPECT_EQ(*const_iterator, 1);
@@ -72,4 +72,4 @@ TEST(ForwardListElementAccess, FrontAndArrowReturnStoredObject) {
     EXPECT_EQ(const_list.front(), "changed");
 }
 
-}  // namespace
+} // namespace

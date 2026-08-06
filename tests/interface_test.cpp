@@ -19,14 +19,10 @@ TEST(ForwardListInterface, LvalueSpliceAfterMatchesStandardNoexceptContract) {
     using CustomList = cppdsa::forward_list<int>;
     using StandardList = std::forward_list<int>;
 
-    constexpr bool custom_is_noexcept = noexcept(
-        std::declval<CustomList&>().splice_after(
-            std::declval<CustomList::const_iterator>(),
-            std::declval<CustomList&>()));
-    constexpr bool standard_is_noexcept = noexcept(
-        std::declval<StandardList&>().splice_after(
-            std::declval<StandardList::const_iterator>(),
-            std::declval<StandardList&>()));
+    constexpr bool custom_is_noexcept = noexcept(std::declval<CustomList&>().splice_after(
+        std::declval<CustomList::const_iterator>(), std::declval<CustomList&>()));
+    constexpr bool standard_is_noexcept = noexcept(std::declval<StandardList&>().splice_after(
+        std::declval<StandardList::const_iterator>(), std::declval<StandardList&>()));
 
     EXPECT_EQ(custom_is_noexcept, standard_is_noexcept);
 }
@@ -47,4 +43,4 @@ TEST(ForwardListComparison, RelationalOperatorsUseLexicographicalOrdering) {
     EXPECT_FALSE(longer < one);
 }
 
-}  // namespace
+} // namespace

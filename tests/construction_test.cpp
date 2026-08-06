@@ -32,8 +32,7 @@ TEST(ForwardListConstruction, CountConstructorValueInitializesElements) {
 TEST(ForwardListConstruction, CountAndValueConstructorCopiesValue) {
     cppdsa::forward_list<std::string> list(3, "value");
 
-    EXPECT_EQ(ToVector(list),
-              (std::vector<std::string>{"value", "value", "value"}));
+    EXPECT_EQ(ToVector(list), (std::vector<std::string>{"value", "value", "value"}));
 }
 
 TEST(ForwardListConstruction, InitializerListPreservesOrder) {
@@ -75,4 +74,4 @@ TEST(ForwardListConstruction, CopyIsDeepAndMoveTransfersNodes) {
     EXPECT_EQ(std::addressof(moved.front()), old_front);
 }
 
-}  // namespace
+} // namespace
