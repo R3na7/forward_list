@@ -3,15 +3,15 @@ name: C++ CI
 on:
   push:
     branches:
-      - develop
-  
+      - main
+
   pull_request:
     branches:
-      - develop
-  
+      - main
+
   workflow_dispatch:
 
-permission:
+permissions:
   contents: read
 
 jobs:
@@ -24,10 +24,10 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Configure CMake
-        run: > 
+        run: >
           cmake
-          -S . 
-          -B build 
+          -S .
+          -B build
           -DCMAKE_BUILD_TYPE=Release
           -DFORWARD_LIST_BUILD_TESTS=ON
           -DFORWARD_LIST_BUILD_BENCHMARKS=OFF
@@ -36,5 +36,4 @@ jobs:
         run: cmake --build build --parallel
 
       - name: Run tests
-        run: ctest --test-dir build --output-on-failrule
-
+        run: ctest --test-dir build --output-on-failure
